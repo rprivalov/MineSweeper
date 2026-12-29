@@ -1,4 +1,4 @@
-"""Темы оформления, этап 1: выбор темы (кейсы 1-7)."""
+"""Темы оформления: выбор темы и тёмная тема."""
 import json
 from pathlib import Path
 
@@ -7,6 +7,8 @@ import pytest
 
 from controller.app import App
 from controller.settings_controller import SettingsController
+from model.board import Board
+from model.board_layout import BoardLayout
 from model.screen_limits import ScreenLimits
 from model.settings import Settings
 from model.settings_store import SettingsStore
@@ -14,6 +16,7 @@ from model.translator import Translator
 
 I18N = Path(__file__).resolve().parents[1] / "minesweeper_i18n.json"
 KEYS = ("theme", "theme_classic", "theme_dark", "theme_map")
+BACKGROUND = {"classic": (192, 192, 192), "dark": (26, 27, 32)}
 
 
 @pytest.fixture
@@ -35,13 +38,13 @@ def key(code):
     return pygame.event.Event(pygame.KEYDOWN, key=code, mod=0)
 
 
-def test_default_theme_is_classic():
-    assert Settings().theme == "classic"
+def test_default_theme_is_dark():
+    assert Settings().theme == "dark"
 
 
 @pytest.mark.parametrize("direction, expected", [
-    (1, ["dark", "map", "classic"]),
-    (-1, ["map", "dark", "classic"]),
+    (1, ["map", "classic", "dark"]),
+    (-1, ["classic", "map", "dark"]),
 ])
 def test_theme_cycles(limits, direction, expected):
     settings, seen = Settings(), []
@@ -64,7 +67,7 @@ def test_theme_is_saved_and_loaded(tmp_path, theme):
     {}, {"theme": "neon"}, {"theme": 1}, {"theme": None},
 ])
 def test_wrong_or_missing_theme_is_default(data):
-    assert Settings.from_dict(data).theme == "classic"
+    assert Settings.from_dict(data).theme == "dark"
 
 
 def test_menu_row_between_chord_and_language(limits):
@@ -73,9 +76,9 @@ def test_menu_row_between_chord_and_language(limits):
     assert rows[rows.index("chord") + 1:rows.index("language")] == ("theme",)
     controller.selected = rows.index("theme")
     controller.handle_event(key(pygame.K_RIGHT))
-    assert controller.settings.theme == "dark"
+    assert controller.settings.theme == "map"
     controller.handle_event(key(pygame.K_LEFT))
-    assert controller.settings.theme == "classic"
+    assert controller.settings.theme == "dark"
 
 
 @pytest.mark.parametrize("language", Settings.LANGUAGES)
@@ -102,3 +105,37 @@ def test_every_theme_draws_menu_and_game(app, theme):
     app.dispatch(key(pygame.K_ESCAPE))
     app.draw()
     assert app.settings.theme == theme
+
+
+def background(app, theme):
+    """Цвет фона игрового экрана в выбранной теме."""
+    app.settings.theme = theme
+    app.dispatch(key(pygame.K_RETURN))
+    app.draw()
+    color = tuple(app.screen.get_at((0, 0)))[:3]
+    app.dispatch(key(pygame.K_ESCAPE))
+    return color
+
+
+def test_field_is_repainted_after_theme_change(app):
+    for theme in ("classic", "dark", "classic"):
+        assert background(app, theme) == BACKGROUND[theme]
+
+
+@pytest.mark.parametrize("size", [15, 30, 90])
+@pytest.mark.parametrize("opened", [[], [(8, 8)], [(0, 0)]],
+                         ids=["ready", "won", "lost"])
+def test_dark_field_draws_in_every_state(app, size, opened):
+    app.settings.theme = "dark"
+    app.dispatch(key(pygame.K_RETURN))
+    game = app.controller.game
+    game.board = Board.from_mines(9, 9, [(0, 0)])
+    game.toggle_flag((1, 0))  # неверный флажок: виден после проигрыша
+    for cell in opened:
+        game.open(cell)
+    layout = BoardLayout(9, 9, size, 60, 240)
+    app.controller.layout = layout
+    app.screen = pygame.Surface(layout.window_size)
+    app.dispatch(pygame.event.Event(pygame.MOUSEMOTION, pos=(-1, -1)))
+    app.draw()
+    assert tuple(app.screen.get_at((0, 0)))[:3] == BACKGROUND["dark"]

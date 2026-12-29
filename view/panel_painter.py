@@ -16,23 +16,24 @@ class PanelPainter:
         self.theme = theme
 
     def draw_counter(self, surface, value: int, left: int, top: int) -> None:
-        text = f"{max(-99, min(value, 999)):03d}"
+        text = self.text(value)
         step = self.DIGIT_WIDTH + 2
         pygame.draw.rect(surface, self.theme.BLACK, (
             left, top, len(text) * step + 2, self.DIGIT_HEIGHT + 4))
         for index, sign in enumerate(text):
             self._digit(surface, sign, left + 2 + index * step, top + 2)
 
+    @staticmethod
+    def text(value: int) -> str:
+        """Три знака с ведущими нулями."""
+        return f"{max(-99, min(value, 999)):03d}"
+
     def counter_width(self) -> int:
         return 3 * (self.DIGIT_WIDTH + 2) + 2
 
     def draw_smiley(self, surface, rect: tuple, won: bool, lost: bool) -> None:
         area = pygame.Rect(rect)
-        pygame.draw.rect(surface, self.theme.FACE, area)
-        pygame.draw.lines(surface, self.theme.LIGHT, False,
-                          (area.bottomleft, area.topleft, area.topright), 3)
-        pygame.draw.lines(surface, self.theme.DARK, False,
-                          (area.bottomleft, area.bottomright, area.topright), 3)
+        self._draw_button(surface, area)
         black = self.theme.BLACK
         cx, cy = area.center
         radius = area.width // 2 - self.MARGIN
@@ -56,6 +57,13 @@ class PanelPainter:
         middle = mouth_y - 4 if lost else mouth_y + 4
         pygame.draw.lines(surface, black, False, (
             (cx - half, mouth_y), (cx, middle), (cx + half, mouth_y)), 2)
+
+    def _draw_button(self, surface, area) -> None:
+        pygame.draw.rect(surface, self.theme.FACE, area)
+        pygame.draw.lines(surface, self.theme.LIGHT, False,
+                          (area.bottomleft, area.topleft, area.topright), 3)
+        pygame.draw.lines(surface, self.theme.DARK, False,
+                          (area.bottomleft, area.bottomright, area.topright), 3)
 
     def _digit(self, surface, sign: str, x: int, y: int) -> None:
         w, h, t = self.DIGIT_WIDTH, self.DIGIT_HEIGHT, self.THICKNESS

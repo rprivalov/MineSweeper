@@ -11,7 +11,7 @@ class Settings:
     FAST_FACTOR = 10
 
     def __init__(self, level=Level.BEGINNER, cell_size=30, width=9, height=9,
-                 mines=10, chord="left", language="en", theme="classic"):
+                 mines=10, chord="left", language="en", theme="dark"):
         self.level = level
         self.cell_size = cell_size
         self.width, self.height, self.mines = width, height, mines

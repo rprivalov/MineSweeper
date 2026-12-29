@@ -1,5 +1,10 @@
-"""Палитры тем. Игровое поле пока всегда классическое (#7)."""
+"""Темы: цвета и художники поля. Карта пока рисует поле классикой (#7)."""
 from dataclasses import dataclass
+
+from view.cell_painter import CellPainter
+from view.dark_cell_painter import DarkCellPainter
+from view.dark_panel_painter import DarkPanelPainter
+from view.panel_painter import PanelPainter
 
 
 @dataclass(frozen=True)
@@ -15,6 +20,8 @@ class MenuColors:
 
 
 class Theme:
+    """Классика Windows; от неё наследуются остальные темы."""
+
     MENU = {
         "classic": MenuColors(
             background=(192, 192, 192), text=(0, 0, 0), value=(0, 0, 128),
@@ -39,3 +46,49 @@ class Theme:
         1: (0, 0, 255), 2: (0, 128, 0), 3: (255, 0, 0), 4: (0, 0, 128),
         5: (128, 0, 0), 6: (0, 128, 128), 7: (0, 0, 0), 8: (128, 128, 128),
     }
+    BACKGROUND = FACE
+    INK = BLACK  # древко флажка и мина
+    GLINT = LIGHT  # блик на мине
+    CROSS = BLACK
+    CURSOR = BLACK
+    RESULT_BOX, RESULT_BORDER, RESULT_TEXT = LIGHT, DARK, BLACK
+    CELL_PAINTER, PANEL_PAINTER = CellPainter, PanelPainter
+
+    @staticmethod
+    def for_name(name: str) -> "Theme":
+        return DarkTheme() if name == "dark" else Theme()
+
+    def corner(self, size: int) -> int:
+        """Радиус скругления клетки."""
+        return 0
+
+    def cell_painter(self, size: int) -> CellPainter:
+        return self.CELL_PAINTER(self, size)
+
+    def panel_painter(self) -> PanelPainter:
+        return self.PANEL_PAINTER(self)
+
+
+class DarkTheme(Theme):
+    """Тёмная плоская (эскиз themes/minesweeper_dark.png)."""
+
+    BACKGROUND = (26, 27, 32)
+    CLOSED = (65, 72, 88)
+    FACE = (35, 37, 46)  # открытая клетка
+    INK = (232, 234, 240)
+    GLINT = BACKGROUND
+    FLAG = (255, 107, 107)
+    EXPLODED = (201, 48, 62)
+    CROSS = CURSOR = SMILEY = (255, 209, 62)
+    BLACK = (26, 27, 32)  # черты смайлика
+    PANEL_TEXT = INK
+    RESULT_BOX, RESULT_BORDER, RESULT_TEXT = (35, 37, 46), (100, 181, 246), INK
+    NUMBERS = {
+        1: (100, 181, 246), 2: (98, 214, 140), 3: (255, 107, 107),
+        4: (186, 150, 255), 5: (255, 167, 88), 6: (77, 208, 225),
+        7: (232, 234, 240), 8: (150, 155, 170),
+    }
+    CELL_PAINTER, PANEL_PAINTER = DarkCellPainter, DarkPanelPainter
+
+    def corner(self, size: int) -> int:
+        return size // 6

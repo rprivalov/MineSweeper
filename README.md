@@ -15,7 +15,8 @@ Version: 0.2
 - Game results: time, 3BV, 3BV/s and efficiency
 - Best time records for the standard levels
 - Automatic field scaling to fit the screen
-- Themes for the settings screen: classic, dark, map
+- Themes: classic Windows and flat dark (default); for now the map theme changes only the
+  settings screen
 - Interface languages: English, Russian, French, German, Spanish, Italian
 
 ## Run
@@ -102,7 +103,7 @@ Settings are saved to `minesweeper_config.json` next to `minesweeper.py`.
 | Height | `height` | 9 | 1–100, Custom only |
 | Mines | `mines` | 10 | 1 to width × height − 1, Custom only |
 | Chord | `chord` | `left` | `left`, `both` |
-| Theme | `theme` | `classic` | `classic`, `dark`, `map` |
+| Theme | `theme` | `dark` | `classic`, `dark`, `map` |
 | Language | `language` | `en` | `en`, `ru`, `fr`, `de`, `es`, `it` |
 
 | Level | Field | Mines |
@@ -115,7 +116,8 @@ Width and height are also limited by what fits the screen at cell size 15. There
 When a game starts, a small field is enlarged to the size of the settings window and a field that
 does not fit the screen is shrunk. The saved cell size does not change.
 
-For now the theme changes only the colours of the settings screen; the game field stays classic.
+The theme changes the settings screen, the field, the panel and the results window. With `map`
+the game field still looks classic. A theme already saved in the settings file is kept.
 
 Records are saved to `minesweeper_highscore.json` next to `minesweeper.py`. Delete the file to reset
 them.
