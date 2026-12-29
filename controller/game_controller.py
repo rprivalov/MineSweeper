@@ -19,6 +19,8 @@ class GameController:
         self._held = set()
         self._smiley_pressed = False
         self._gesture = self._gesture_done = False
+        self._right_on_open = False
+        self.result_hidden = False
 
     def handle_event(self, event):
         """Возвращает Action или None."""
@@ -46,16 +48,22 @@ class GameController:
             self.cursor = (max(0, min(column + step_x, board.width - 1)),
                            max(0, min(row + step_y, board.height - 1)))
         elif key in (pygame.K_RETURN, pygame.K_KP_ENTER):
-            if self.game.board.is_open(self.cursor):
+            if self.game.over:
+                self.result_hidden = True
+            elif self.game.board.is_open(self.cursor):
                 self.game.chord(self.cursor)
             else:
                 self.game.open(self.cursor)
         elif key == pygame.K_SPACE:
             if self.game.over:
-                self.game.new_game()
+                self._new_game()
             else:
                 self.game.toggle_flag(self.cursor)
         return None
+
+    def _new_game(self) -> None:
+        self.game.new_game()
+        self.result_hidden = False
 
     def _move_to(self, position):
         cell = self.layout.cell_at(position)
@@ -74,7 +82,11 @@ class GameController:
         if self.chord_mode == "both" and len(self._held) == 2:
             self._gesture = True
         elif button == self.RIGHT and cell is not None:
-            self.game.toggle_flag(cell)
+            # на открытой клетке ПКМ может быть началом аккорда: считаем позже
+            self._right_on_open = (self.chord_mode == "both"
+                                   and self.game.board.is_open(cell))
+            if not self._right_on_open:
+                self.game.toggle_flag(cell)
 
     def _release(self, position, button: int) -> None:
         if button not in self._held:  # нажатие было в другом окне
@@ -87,15 +99,23 @@ class GameController:
             self._gesture_done = True
             if not self._held:
                 self._gesture = self._gesture_done = False
+                self._right_on_open = False
         elif button == self.LEFT:
             self._left_click(position, cell)
+        elif self._right_on_open:
+            self._right_on_open = False
+            self.game.miss()
 
     def _left_click(self, position, cell) -> None:
         if self._smiley_pressed:
             if self._on_smiley(position) and self.game.over:
-                self.game.new_game()
+                self._new_game()
         elif cell is not None:
-            if not self.game.board.is_open(cell):
+            if self.game.over:
+                self.result_hidden = True
+            elif not self.game.board.is_open(cell):
                 self.game.open(cell)
             elif self.chord_mode == "left":
                 self.game.chord(cell)
+            else:
+                self.game.miss()

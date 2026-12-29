@@ -12,6 +12,8 @@ Version: 0.1
 - Levels: Beginner, Intermediate, Expert, Custom
 - Mouse and keyboard controls, two chord modes
 - Mine counter, smiley button and timer
+- Game results: time, 3BV, 3BV/s and efficiency
+- Best time records for the standard levels
 - Automatic field scaling to fit the screen
 - Interface languages: English, Russian, French, German, Spanish, Italian
 
@@ -39,6 +41,18 @@ Python 3.12 and pygame are required. For tests: `pip install -r requirements-dev
   opened cell and stops at 999.
 - After a win or a loss, the smiley or Space starts a new game.
 
+## Results and records
+
+- 3BV is the minimum number of left clicks needed to solve the field without flags: the number of
+  empty areas plus the numbered cells that do not touch any of them.
+- Every open, flag and chord is a click, even without any effect. A two-button chord is one click.
+  Arrows, mouse movement and the smiley are not counted.
+- 3BV/s is 3BV divided by the time. Efficiency is 3BV divided by clicks, in percent; with chords it
+  can exceed 100 %.
+- After the game a window over the field shows time, 3BV, 3BV/s and efficiency. After a loss the last
+  two are dashes. Click the field or press Enter to hide it.
+- A record is a win on Beginner, Intermediate or Expert with a strictly better time.
+
 ## Controls
 
 ### Settings screen
@@ -59,6 +73,7 @@ Python 3.12 and pygame are required. For tests: `pip install -r requirements-dev
 | Set or remove a flag | right click | Space |
 | Chord | left click on a number | Enter on a number |
 | New game (after the game is over) | smiley | Space |
+| Hide the results window | click on the field | Enter |
 | Back to settings | | Esc |
 
 In the "Left + right" chord mode, hold both buttons on a number and release. This mode needs a mouse
@@ -98,12 +113,15 @@ Width and height are also limited by what fits the screen at cell size 15. There
 When a game starts, a small field is enlarged to the size of the settings window and a field that
 does not fit the screen is shrunk. The saved cell size does not change.
 
+Records are saved to `minesweeper_highscore.json` next to `minesweeper.py`. Delete the file to reset
+them.
+
 ## Project structure
 
 ```
 minesweeper.py          entry point and version
 minesweeper_i18n.json   translations
-model/                  settings, board, game state, geometry (no pygame)
+model/                  settings, board, game state, results, records, geometry (no pygame)
 view/                   drawing of the screens
 controller/             application loop, keyboard and mouse
 tests/                  pytest tests

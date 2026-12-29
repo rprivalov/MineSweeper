@@ -27,6 +27,10 @@ class Game:
         return self.state in (GameState.WON, GameState.LOST)
 
     @property
+    def won(self) -> bool:
+        return self.state == GameState.WON
+
+    @property
     def mines_left(self) -> int:
         return len(self.board.mine_cells) - self.board.flags
 
@@ -34,16 +38,30 @@ class Game:
         s = self.settings
         self.board = Board(s.width, s.height, s.mines, self.rng)
         self.state = GameState.READY
+        self.clicks = 0
         self._started = self._finished = None
 
-    def elapsed(self) -> int:
+    @property
+    def duration(self) -> float:
+        """Секунды с первого открытия до конца партии."""
         if self._started is None:
-            return 0
+            return 0.0
         end = self.clock() if self._finished is None else self._finished
-        return min(int(end - self._started), self.MAX_TIME)
+        return end - self._started
+
+    def elapsed(self) -> int:
+        return min(int(self.duration), self.MAX_TIME)
+
+    def miss(self) -> None:
+        """Клик без результата: учитывается в эффективности."""
+        if not self.over:
+            self.clicks += 1
 
     def open(self, cell) -> None:
-        if self.over or self.board.is_flagged(cell):
+        if self.over:
+            return
+        self.clicks += 1
+        if self.board.is_flagged(cell):
             return
         if self.state == GameState.READY:
             self.state = GameState.PLAYING
@@ -53,9 +71,13 @@ class Game:
 
     def toggle_flag(self, cell) -> None:
         if not self.over:
+            self.clicks += 1
             self.board.toggle_flag(cell)
 
     def chord(self, cell) -> None:
+        if self.over:
+            return
+        self.clicks += 1
         if self.state == GameState.PLAYING:
             self.board.chord(cell)
             self._check_end()
