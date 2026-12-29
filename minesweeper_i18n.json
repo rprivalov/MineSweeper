@@ -4,47 +4,41 @@
     "expert": "Expert", "custom": "Custom", "cell_size": "Cell size", "width": "Width",
     "height": "Height", "mines": "Mines", "chord": "Chord", "chord_left": "Left click",
     "chord_both": "Left + right", "language": "Language", "start": "Start game",
-    "hint": "Up/Down select, Left/Right change, Shift x10, Enter start, Esc quit",
-    "game_stub": "Esc: settings"
+    "hint": "Up/Down select, Left/Right change, Shift x10, Enter start, Esc quit"
   },
   "ru": {
     "title": "Настройки", "level": "Уровень", "beginner": "Новичок", "intermediate": "Любитель",
     "expert": "Эксперт", "custom": "Свой", "cell_size": "Размер клетки", "width": "Ширина",
     "height": "Высота", "mines": "Мины", "chord": "Аккорд", "chord_left": "ЛКМ",
     "chord_both": "ЛКМ + ПКМ", "language": "Язык", "start": "Начать игру",
-    "hint": "Вверх/вниз выбор, влево/вправо изменить, Shift x10, Enter старт, Esc выход",
-    "game_stub": "Esc: настройки"
+    "hint": "Вверх/вниз выбор, влево/вправо изменить, Shift x10, Enter старт, Esc выход"
   },
   "fr": {
     "title": "Paramètres", "level": "Niveau", "beginner": "Débutant", "intermediate": "Intermédiaire",
     "expert": "Expert", "custom": "Personnalisé", "cell_size": "Taille de case", "width": "Largeur",
     "height": "Hauteur", "mines": "Mines", "chord": "Accord", "chord_left": "Clic gauche",
     "chord_both": "Gauche + droit", "language": "Langue", "start": "Jouer",
-    "hint": "Haut/bas choisir, gauche/droite modifier, Shift x10, Entrée jouer, Échap quitter",
-    "game_stub": "Échap : paramètres"
+    "hint": "Haut/bas choisir, gauche/droite modifier, Shift x10, Entrée jouer, Échap quitter"
   },
   "de": {
     "title": "Einstellungen", "level": "Stufe", "beginner": "Anfänger", "intermediate": "Fortgeschritten",
     "expert": "Experte", "custom": "Benutzerdefiniert", "cell_size": "Feldgröße", "width": "Breite",
     "height": "Höhe", "mines": "Minen", "chord": "Akkord", "chord_left": "Linksklick",
     "chord_both": "Links + rechts", "language": "Sprache", "start": "Spiel starten",
-    "hint": "Hoch/Runter wählen, Links/Rechts ändern, Shift x10, Enter Start, Esc Ende",
-    "game_stub": "Esc: Einstellungen"
+    "hint": "Hoch/Runter wählen, Links/Rechts ändern, Shift x10, Enter Start, Esc Ende"
   },
   "es": {
     "title": "Ajustes", "level": "Nivel", "beginner": "Principiante", "intermediate": "Intermedio",
     "expert": "Experto", "custom": "Personalizado", "cell_size": "Tamaño de casilla", "width": "Ancho",
     "height": "Alto", "mines": "Minas", "chord": "Acorde", "chord_left": "Clic izquierdo",
     "chord_both": "Izquierdo + derecho", "language": "Idioma", "start": "Jugar",
-    "hint": "Arriba/abajo elegir, izq./der. cambiar, Shift x10, Intro jugar, Esc salir",
-    "game_stub": "Esc: ajustes"
+    "hint": "Arriba/abajo elegir, izq./der. cambiar, Shift x10, Intro jugar, Esc salir"
   },
   "it": {
     "title": "Impostazioni", "level": "Livello", "beginner": "Principiante", "intermediate": "Intermedio",
     "expert": "Esperto", "custom": "Personalizzato", "cell_size": "Dimensione cella", "width": "Larghezza",
     "height": "Altezza", "mines": "Mine", "chord": "Accordo", "chord_left": "Clic sinistro",
     "chord_both": "Sinistro + destro", "language": "Lingua", "start": "Inizia",
-    "hint": "Su/giù scegli, sinistra/destra cambia, Shift x10, Invio inizia, Esc esci",
-    "game_stub": "Esc: impostazioni"
+    "hint": "Su/giù scegli, sinistra/destra cambia, Shift x10, Invio inizia, Esc esci"
   }
 }

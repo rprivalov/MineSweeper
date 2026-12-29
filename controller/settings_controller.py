@@ -1,12 +1,14 @@
 """Управление экраном настроек."""
 import pygame
 
+from controller.action import Action
+
 
 class SettingsController:
     ROWS = ("level", "cell_size", "width", "height", "mines", "chord",
             "language", "start")
-    START = "start"
-    QUIT = "quit"
+    START = Action.START
+    QUIT = Action.QUIT
 
     def __init__(self, settings, limits, view=None):
         self.settings = settings

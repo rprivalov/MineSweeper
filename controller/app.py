@@ -1,17 +1,23 @@
 """Приложение: запуск pygame и переключение экранов."""
 import os
+import random
+import time
 from pathlib import Path
 
 import pygame
 
+from controller.action import Action
 from controller.game_controller import GameController
 from controller.settings_controller import SettingsController
+from model.board_layout import BoardLayout
 from model.display_scale import DisplayScale
+from model.game import Game
 from model.screen_limits import ScreenLimits
 from model.settings_store import SettingsStore
 from model.translator import Translator
 from view.game_view import GameView
 from view.settings_view import SettingsView
+from view.theme import Theme
 
 
 class App:
@@ -27,56 +33,94 @@ class App:
         os.environ.setdefault("SDL_VIDEO_CENTERED", "1")
         pygame.init()
         try:
+            self.prepare(pygame.display.get_desktop_sizes()[0])
             self._loop()
         finally:
             pygame.quit()
 
+    def prepare(self, screen_size: tuple) -> None:
+        """Создаёт объекты и открывает экран настроек."""
+        self.limits = ScreenLimits(*screen_size)
+        self.settings = self.store.load()
+        self.settings.fit_to(self.limits)
+        self.translator.set_language(self.settings.language)
+        self.settings_view = SettingsView(self.translator)
+        self.game_view = GameView(Theme())
+        self.menu = SettingsController(self.settings, self.limits, self.settings_view)
+        self.scale = DisplayScale(self.limits, self.settings_view.SIZE)
+        self.rng = random.Random()
+        self._open_menu()
+
+    @property
+    def in_game(self) -> bool:
+        return self.controller is not self.menu
+
+    def dispatch(self, event) -> bool:
+        """Обрабатывает событие; False означает выход из программы."""
+        if self.in_game and self._is_repeat(event):
+            return True
+        action = self.controller.handle_event(event)
+        if action == Action.QUIT:
+            self.store.save(self.settings)
+            return False
+        if action == Action.START:
+            self._open_game()
+        elif action == Action.BACK:
+            self._open_menu()
+        return True
+
+    def draw(self) -> None:
+        self.translator.set_language(self.settings.language)
+        if self.in_game:
+            self.game_view.draw(self.screen, self.controller.game,
+                                self.controller.layout, self.controller.cursor)
+        else:
+            self.settings_view.draw(self.screen, self.settings, self.menu.ROWS,
+                                    self.menu.selected)
+
     def _loop(self) -> None:
-        limits = ScreenLimits(*pygame.display.get_desktop_sizes()[0])
-        settings = self.store.load()
-        settings.fit_to(limits)
-        settings_view = SettingsView(self.translator)
-        game_view = GameView(self.translator, limits.PANEL_HEIGHT)
-        menu = SettingsController(settings, limits, settings_view)
-        game = GameController()
-        scale = DisplayScale(limits, settings_view.SIZE)
-        cell = settings.cell_size
         clock = pygame.time.Clock()
-        screen = self._open_window(settings_view.SIZE, repeat=True)
-        in_game = False
         while True:
             for event in pygame.event.get():
-                action = (game if in_game else menu).handle_event(event)
-                if action == menu.QUIT:
-                    self.store.save(settings)
+                controller = self.controller
+                if not self.dispatch(event):
                     return
-                if action == menu.START:
-                    self.store.save(settings)
-                    cell = scale.cell_size(settings)
-                    screen = self._open_window(
-                        game_view.window_size(settings, cell))
-                    in_game = True
-                    break
-                if action == game.BACK:
-                    screen = self._open_window(settings_view.SIZE, repeat=True)
-                    in_game = False
-                    break
-            self.translator.set_language(settings.language)
-            if in_game:
-                game_view.draw(screen, settings, cell)
-            else:
-                settings_view.draw(screen, settings, menu.ROWS, menu.selected)
+                if self.controller is not controller:
+                    break  # остальные события относились к старому окну
+            self.draw()
             pygame.display.flip()
             clock.tick(self.FPS)
 
-    def _open_window(self, size: tuple, repeat: bool = False):
+    def _is_repeat(self, event) -> bool:
+        """Повторяются только стрелки: Enter и пробел действуют один раз."""
+        if event.type == pygame.KEYUP:
+            self._keys.discard(event.key)
+        elif event.type == pygame.KEYDOWN and event.key not in GameController.ARROWS:
+            if event.key in self._keys:
+                return True
+            self._keys.add(event.key)
+        return False
+
+    def _open_menu(self) -> None:
+        self.controller = self.menu
+        self.screen = self._open_window(self.settings_view.SIZE)
+
+    def _open_game(self) -> None:
+        self.store.save(self.settings)
+        settings = self.settings
+        layout = BoardLayout(settings.width, settings.height,
+                             self.scale.cell_size(settings),
+                             self.limits.PANEL_HEIGHT, GameView.MIN_WIDTH)
+        game = Game(settings, self.rng, time.monotonic)
+        self.controller = GameController(game, layout, settings.chord)
+        self._keys = set()
+        self.screen = self._open_window(layout.window_size)
+
+    def _open_window(self, size: tuple):
         """Создаёт окно заново, чтобы оно открывалось по центру экрана."""
         pygame.display.quit()
         pygame.display.init()
         screen = pygame.display.set_mode(size)
         pygame.display.set_caption(self.title)
-        if repeat:
-            pygame.key.set_repeat(*self.KEY_REPEAT)
-        else:
-            pygame.key.set_repeat()
+        pygame.key.set_repeat(*self.KEY_REPEAT)
         return screen

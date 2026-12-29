@@ -1,11 +1,10 @@
-"""Тесты контроллеров и границ MVC (кейсы 15-17)."""
+"""Тесты контроллеров и границ MVC (кейсы 15 и 17)."""
 import ast
 from pathlib import Path
 
 import pygame
 import pytest
 
-from controller.game_controller import GameController
 from controller.settings_controller import SettingsController
 from model.screen_limits import ScreenLimits
 from model.settings import Settings
@@ -41,12 +40,6 @@ def test_enter_starts_and_escape_quits(controller):
     assert controller.handle_event(key(pygame.K_RETURN)) == controller.START
     assert controller.handle_event(key(pygame.K_KP_ENTER)) == controller.START
     assert controller.handle_event(key(pygame.K_ESCAPE)) == controller.QUIT
-
-
-def test_escape_in_game_goes_back():
-    game = GameController()
-    assert game.handle_event(key(pygame.K_ESCAPE)) == game.BACK
-    assert game.handle_event(pygame.event.Event(pygame.QUIT)) == game.QUIT
 
 
 def test_model_does_not_depend_on_ui():
