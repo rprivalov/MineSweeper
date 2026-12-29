@@ -6,7 +6,7 @@ from controller.action import Action
 
 class SettingsController:
     ROWS = ("level", "cell_size", "width", "height", "mines", "chord",
-            "language", "start")
+            "theme", "language", "start")
     START = Action.START
     QUIT = Action.QUIT
 

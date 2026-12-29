@@ -20,7 +20,6 @@ from model.settings_store import SettingsStore
 from model.translator import Translator
 from view.game_view import GameView
 from view.settings_view import SettingsView
-from view.theme import Theme
 
 
 class App:
@@ -50,7 +49,7 @@ class App:
         self.settings.fit_to(self.limits)
         self.translator.set_language(self.settings.language)
         self.settings_view = SettingsView(self.translator)
-        self.game_view = GameView(Theme(), self.translator)
+        self.game_view = GameView(self.translator)
         self.menu = SettingsController(self.settings, self.limits, self.settings_view)
         self.scale = DisplayScale(self.limits, self.settings_view.SIZE)
         self.rng = random.Random()

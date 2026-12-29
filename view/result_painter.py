@@ -18,12 +18,13 @@ class ResultPainter:
         lines = self._lines(result, best, new_record)
         size = (area.height - 2 * self.PADDING) // len(lines)
         font = self._font(max(self.MIN_FONT, min(size, self.MAX_FONT)))
-        images = [font.render(line, True, self.theme.BLACK) for line in lines]
+        images = [font.render(line, True, self.theme.RESULT_TEXT)
+                  for line in lines]
         width = max(image.get_width() for image in images) + 2 * self.PADDING
         height = sum(image.get_height() for image in images) + 2 * self.PADDING
         box = pygame.Surface((width, height))
-        box.fill(self.theme.LIGHT)
-        pygame.draw.rect(box, self.theme.DARK, box.get_rect(), 2)
+        box.fill(self.theme.RESULT_BOX)
+        pygame.draw.rect(box, self.theme.RESULT_BORDER, box.get_rect(), 2)
         top = self.PADDING
         for image in images:
             box.blit(image, image.get_rect(midtop=(width // 2, top)))

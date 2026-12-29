@@ -43,11 +43,11 @@ class CellPainter:
 
     def _with_flag(self, image):
         width = max(1, self.size // 15)
-        pygame.draw.line(image, self.theme.BLACK,
+        pygame.draw.line(image, self.theme.INK,
                          *self._points((0.56, 0.22), (0.56, 0.76)), width)
         pygame.draw.polygon(image, self.theme.FLAG, self._points(
             (0.58, 0.20), (0.22, 0.34), (0.58, 0.50)))
-        pygame.draw.line(image, self.theme.BLACK,
+        pygame.draw.line(image, self.theme.INK,
                          *self._points((0.30, 0.78), (0.76, 0.78)), 2 * width)
         return image
 
@@ -56,16 +56,16 @@ class CellPainter:
         centre = self._points((0.5, 0.5))[0]
         for start, end in (((0.5, 0.16), (0.5, 0.84)), ((0.16, 0.5), (0.84, 0.5)),
                            ((0.26, 0.26), (0.74, 0.74)), ((0.26, 0.74), (0.74, 0.26))):
-            pygame.draw.line(image, self.theme.BLACK,
+            pygame.draw.line(image, self.theme.INK,
                              *self._points(start, end), width)
-        pygame.draw.circle(image, self.theme.BLACK, centre, self.size * 0.24)
-        pygame.draw.circle(image, self.theme.LIGHT,
+        pygame.draw.circle(image, self.theme.INK, centre, self.size * 0.24)
+        pygame.draw.circle(image, self.theme.GLINT,
                            self._points((0.42, 0.42))[0], self.size * 0.06)
         return image
 
     def _with_cross(self, image):
         width = max(2, self.size // 12)
         for start, end in (((0.18, 0.18), (0.82, 0.82)), ((0.18, 0.82), (0.82, 0.18))):
-            pygame.draw.line(image, self.theme.BLACK,
+            pygame.draw.line(image, self.theme.CROSS,
                              *self._points(start, end), width)
         return image
