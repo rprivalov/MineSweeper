@@ -34,7 +34,7 @@ class PanelPainter:
     def draw_smiley(self, surface, rect: tuple, won: bool, lost: bool) -> None:
         area = pygame.Rect(rect)
         self._draw_button(surface, area)
-        black = self.theme.BLACK
+        black = self.theme.SMILEY_INK
         cx, cy = area.center
         radius = area.width // 2 - self.MARGIN
         pygame.draw.circle(surface, self.theme.SMILEY, area.center, radius)

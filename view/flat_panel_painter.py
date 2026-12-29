@@ -1,10 +1,10 @@
-"""Панель тёмной темы: цифры шрифтом и плоский смайлик."""
+"""Плоская панель (тёмная тема и карта): цифры шрифтом и смайлик."""
 import pygame
 
 from view.panel_painter import PanelPainter
 
 
-class DarkPanelPainter(PanelPainter):
+class FlatPanelPainter(PanelPainter):
     FONT_SIZE = 30
 
     def __init__(self, theme):

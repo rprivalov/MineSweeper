@@ -1,9 +1,10 @@
-"""Темы: цвета и художники поля. Карта пока рисует поле классикой (#7)."""
+"""Темы: цвета и художники поля: классика, тёмная и штабная карта."""
 from dataclasses import dataclass
 
 from view.cell_painter import CellPainter
 from view.dark_cell_painter import DarkCellPainter
-from view.dark_panel_painter import DarkPanelPainter
+from view.flat_panel_painter import FlatPanelPainter
+from view.map_cell_painter import MapCellPainter
 from view.panel_painter import PanelPainter
 
 
@@ -51,12 +52,14 @@ class Theme:
     GLINT = LIGHT  # блик на мине
     CROSS = BLACK
     CURSOR = BLACK
+    SMILEY_INK = BLACK  # глаза и рот
     RESULT_BOX, RESULT_BORDER, RESULT_TEXT = LIGHT, DARK, BLACK
     CELL_PAINTER, PANEL_PAINTER = CellPainter, PanelPainter
 
     @staticmethod
     def for_name(name: str) -> "Theme":
-        return DarkTheme() if name == "dark" else Theme()
+        themes = {"dark": DarkTheme, "map": MapTheme}
+        return themes.get(name, Theme)()
 
     def corner(self, size: int) -> int:
         """Радиус скругления клетки."""
@@ -80,7 +83,7 @@ class DarkTheme(Theme):
     FLAG = (255, 107, 107)
     EXPLODED = (201, 48, 62)
     CROSS = CURSOR = SMILEY = (255, 209, 62)
-    BLACK = (26, 27, 32)  # черты смайлика
+    SMILEY_INK = BACKGROUND
     PANEL_TEXT = INK
     RESULT_BOX, RESULT_BORDER, RESULT_TEXT = (35, 37, 46), (100, 181, 246), INK
     NUMBERS = {
@@ -88,7 +91,31 @@ class DarkTheme(Theme):
         4: (186, 150, 255), 5: (255, 167, 88), 6: (77, 208, 225),
         7: (232, 234, 240), 8: (150, 155, 170),
     }
-    CELL_PAINTER, PANEL_PAINTER = DarkCellPainter, DarkPanelPainter
+    CELL_PAINTER, PANEL_PAINTER = DarkCellPainter, FlatPanelPainter
 
     def corner(self, size: int) -> int:
         return size // 6
+
+
+class MapTheme(Theme):
+    """Штабная карта (эскиз themes/minesweeper_map.png)."""
+
+    BACKGROUND = (232, 220, 192)
+    CLOSED = (201, 185, 141)
+    FACE = (242, 234, 208)  # открытая клетка
+    GRID = (138, 122, 82)
+    HATCH = (170, 153, 110)
+    INK = SMILEY_INK = (61, 51, 36)
+    GLINT = FACE
+    FLAG = CURSOR = (176, 38, 30)
+    EXPLODED = (224, 138, 110)
+    CROSS = (31, 78, 140)
+    SMILEY = (255, 209, 62)
+    PANEL_TEXT = INK
+    RESULT_BOX, RESULT_BORDER, RESULT_TEXT = FACE, GRID, INK
+    NUMBERS = {
+        1: (31, 78, 140), 2: (58, 107, 46), 3: (164, 48, 32),
+        4: (92, 45, 120), 5: (140, 80, 20), 6: (20, 110, 110),
+        7: (40, 35, 25), 8: (110, 100, 80),
+    }
+    CELL_PAINTER, PANEL_PAINTER = MapCellPainter, FlatPanelPainter

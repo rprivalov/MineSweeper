@@ -13,6 +13,7 @@ class GameView:
     def __init__(self, translator):
         self.translator = translator
         self.theme_name = None
+        self.theme = self.panel = self.results = None
         self.cells = None
 
     def draw(self, surface, game, layout, cursor, result=None,

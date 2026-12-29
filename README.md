@@ -15,8 +15,7 @@ Version: 0.2
 - Game results: time, 3BV, 3BV/s and efficiency
 - Best time records for the standard levels
 - Automatic field scaling to fit the screen
-- Themes: classic Windows and flat dark (default); for now the map theme changes only the
-  settings screen
+- Themes: classic Windows, flat dark (default) and map
 - Interface languages: English, Russian, French, German, Spanish, Italian
 
 ## Run
@@ -117,7 +116,8 @@ When a game starts, a small field is enlarged to the size of the settings window
 does not fit the screen is shrunk. The saved cell size does not change.
 
 The theme changes the settings screen, the field, the panel and the results window. With `map`
-the game field still looks classic. A theme already saved in the settings file is kept.
+closed cells are hatched; there is no hatching below cell size 20. A theme already saved in the
+settings file is kept.
 
 Records are saved to `minesweeper_highscore.json` next to `minesweeper.py`. Delete the file to reset
 them.
@@ -131,7 +131,7 @@ model/                  settings, board, game state, results, records, geometry 
 view/                   drawing of the screens
 controller/             application loop, keyboard and mouse
 tests/                  pytest tests
-themes/                 design mockups for future themes
+themes/                 design mockups for the themes
 docs/                   rules, agent roles, task log
 ```
 

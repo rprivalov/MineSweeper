@@ -16,7 +16,8 @@ from model.translator import Translator
 
 I18N = Path(__file__).resolve().parents[1] / "minesweeper_i18n.json"
 KEYS = ("theme", "theme_classic", "theme_dark", "theme_map")
-BACKGROUND = {"classic": (192, 192, 192), "dark": (26, 27, 32)}
+BACKGROUND = {"classic": (192, 192, 192), "dark": (26, 27, 32),
+              "map": (232, 220, 192)}
 
 
 @pytest.fixture
@@ -118,15 +119,16 @@ def background(app, theme):
 
 
 def test_field_is_repainted_after_theme_change(app):
-    for theme in ("classic", "dark", "classic"):
+    for theme in ("classic", "dark", "map", "classic"):
         assert background(app, theme) == BACKGROUND[theme]
 
 
 @pytest.mark.parametrize("size", [15, 30, 90])
 @pytest.mark.parametrize("opened", [[], [(8, 8)], [(0, 0)]],
                          ids=["ready", "won", "lost"])
-def test_dark_field_draws_in_every_state(app, size, opened):
-    app.settings.theme = "dark"
+@pytest.mark.parametrize("theme", ["dark", "map"])
+def test_flat_field_draws_in_every_state(app, theme, size, opened):
+    app.settings.theme = theme
     app.dispatch(key(pygame.K_RETURN))
     game = app.controller.game
     game.board = Board.from_mines(9, 9, [(0, 0)])
@@ -138,4 +140,25 @@ def test_dark_field_draws_in_every_state(app, size, opened):
     app.screen = pygame.Surface(layout.window_size)
     app.dispatch(pygame.event.Event(pygame.MOUSEMOTION, pos=(-1, -1)))
     app.draw()
-    assert tuple(app.screen.get_at((0, 0)))[:3] == BACKGROUND["dark"]
+    assert tuple(app.screen.get_at((0, 0)))[:3] == BACKGROUND[theme]
+
+
+def closed_cell_colors(app, size):
+    """Цвета внутри закрытой клетки карты, без сетки по краям."""
+    app.settings.theme = "map"
+    app.dispatch(key(pygame.K_RETURN))
+    layout = BoardLayout(9, 9, size, 60, 240)
+    app.controller.layout = layout
+    app.screen = pygame.Surface(layout.window_size)
+    app.draw()
+    left, top, side, _ = layout.cell_rect((5, 5))
+    colors = {tuple(app.screen.get_at((x, y)))
+              for x in range(left + 3, left + side - 3)
+              for y in range(top + 3, top + side - 3)}
+    app.dispatch(key(pygame.K_ESCAPE))
+    return colors
+
+
+def test_map_hatching_is_off_on_small_cells(app):
+    assert len(closed_cell_colors(app, 30)) > 1
+    assert len(closed_cell_colors(app, 15)) == 1
