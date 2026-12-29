@@ -13,6 +13,8 @@ from controller.settings_controller import SettingsController
 from model.board_layout import BoardLayout
 from model.display_scale import DisplayScale
 from model.game import Game
+from model.highscore_store import HighscoreStore
+from model.result import GameResult
 from model.screen_limits import ScreenLimits
 from model.settings_store import SettingsStore
 from model.translator import Translator
@@ -29,6 +31,8 @@ class App:
         self.title = title
         self.store = SettingsStore(base_dir / "minesweeper_config.json")
         self.translator = Translator(base_dir / "minesweeper_i18n.json")
+        self.highscores = HighscoreStore(base_dir / "minesweeper_highscore.json")
+        self._clear_result()
 
     def run(self) -> None:
         os.environ.setdefault("SDL_VIDEO_CENTERED", "1")
@@ -46,7 +50,7 @@ class App:
         self.settings.fit_to(self.limits)
         self.translator.set_language(self.settings.language)
         self.settings_view = SettingsView(self.translator)
-        self.game_view = GameView(Theme())
+        self.game_view = GameView(Theme(), self.translator)
         self.menu = SettingsController(self.settings, self.limits, self.settings_view)
         self.scale = DisplayScale(self.limits, self.settings_view.SIZE)
         self.rng = random.Random()
@@ -68,13 +72,17 @@ class App:
             self._open_game()
         elif action == Action.BACK:
             self._open_menu()
+        if self.in_game:
+            self._update_result()
         return True
 
     def draw(self) -> None:
         self.translator.set_language(self.settings.language)
         if self.in_game:
+            shown = None if self.controller.result_hidden else self.result
             self.game_view.draw(self.screen, self.controller.game,
-                                self.controller.layout, self.controller.cursor)
+                                self.controller.layout, self.controller.cursor,
+                                shown, self.best, self.new_record)
         else:
             self.settings_view.draw(self.screen, self.settings, self.menu.ROWS,
                                     self.menu.selected)
@@ -102,6 +110,24 @@ class App:
             self._keys.add(event.key)
         return False
 
+    def _update_result(self) -> None:
+        """После конца партии один раз считает итог и записывает рекорд."""
+        game = self.controller.game
+        if not game.over:
+            self._clear_result()
+        elif self.result is None:
+            level = self.settings.level
+            self.result = GameResult.from_game(game)
+            self.new_record = self.highscores.submit(level, self.result)
+            self.best = self.highscores.best(level)
+            if self.highscores.save_failed:
+                print(f"Не удалось сохранить рекорд: {self.highscores.path}",
+                      file=sys.stderr)
+
+    def _clear_result(self) -> None:
+        self.result = self.best = None
+        self.new_record = False
+
     def _open_menu(self) -> None:
         self.controller = self.menu
         self.screen = self._open_window(self.settings_view.SIZE)
@@ -115,6 +141,7 @@ class App:
         game = Game(settings, self.rng, time.monotonic)
         self.controller = GameController(game, layout, settings.chord)
         self._keys = set()
+        self._clear_result()
         self.screen = self._open_window(layout.window_size)
 
     def _save(self) -> None:

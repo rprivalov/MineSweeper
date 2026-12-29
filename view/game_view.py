@@ -4,18 +4,21 @@ import pygame
 from model.game import GameState
 from view.cell_painter import CellPainter
 from view.panel_painter import PanelPainter
+from view.result_painter import ResultPainter
 
 
 class GameView:
     MIN_WIDTH = 240
     PANEL_PADDING = 8
 
-    def __init__(self, theme):
+    def __init__(self, theme, translator):
         self.theme = theme
+        self.results = ResultPainter(theme, translator)
         self.panel = PanelPainter(theme)
         self.cells = None
 
-    def draw(self, surface, game, layout, cursor) -> None:
+    def draw(self, surface, game, layout, cursor, result=None,
+             best=None, new_record: bool = False) -> None:
         if self.cells is None or self.cells.size != layout.cell_size:
             self.cells = CellPainter(self.theme, layout.cell_size)
         surface.fill(self.theme.FACE)
@@ -27,6 +30,10 @@ class GameView:
                 surface.blit(self._image(game, cell), layout.cell_rect(cell))
         pygame.draw.rect(surface, self.theme.BLACK, layout.cell_rect(cursor),
                          max(2, layout.cell_size // 15))
+        if result is not None:
+            width, height = layout.window_size
+            area = (0, layout.panel_height, width, height - layout.panel_height)
+            self.results.draw(surface, area, result, best, new_record)
 
     def _draw_panel(self, surface, game, layout) -> None:
         pad = self.PANEL_PADDING

@@ -4,41 +4,47 @@
     "expert": "Expert", "custom": "Custom", "cell_size": "Cell size", "width": "Width",
     "height": "Height", "mines": "Mines", "chord": "Chord", "chord_left": "Left click",
     "chord_both": "Left + right", "language": "Language", "start": "Start game",
-    "hint": "Up/Down select, Left/Right change, Shift x10, Enter start, Esc quit"
+    "hint": "Up/Down select, Left/Right change, Shift x10, Enter start, Esc quit",
+    "result_time": "Time", "bbbv": "3BV", "bbbv_speed": "3BV/s", "efficiency": "Efficiency", "record": "Best", "new_record": "New record!"
   },
   "ru": {
     "title": "Настройки", "level": "Уровень", "beginner": "Новичок", "intermediate": "Любитель",
     "expert": "Эксперт", "custom": "Свой", "cell_size": "Размер клетки", "width": "Ширина",
     "height": "Высота", "mines": "Мины", "chord": "Аккорд", "chord_left": "ЛКМ",
     "chord_both": "ЛКМ + ПКМ", "language": "Язык", "start": "Начать игру",
-    "hint": "Вверх/вниз выбор, влево/вправо изменить, Shift x10, Enter старт, Esc выход"
+    "hint": "Вверх/вниз выбор, влево/вправо изменить, Shift x10, Enter старт, Esc выход",
+    "result_time": "Время", "bbbv": "3BV", "bbbv_speed": "3BV/с", "efficiency": "Эффективность", "record": "Рекорд", "new_record": "Новый рекорд!"
   },
   "fr": {
     "title": "Paramètres", "level": "Niveau", "beginner": "Débutant", "intermediate": "Intermédiaire",
     "expert": "Expert", "custom": "Personnalisé", "cell_size": "Taille de case", "width": "Largeur",
     "height": "Hauteur", "mines": "Mines", "chord": "Accord", "chord_left": "Clic gauche",
     "chord_both": "Gauche + droit", "language": "Langue", "start": "Jouer",
-    "hint": "Haut/bas choisir, gauche/droite modifier, Shift x10, Entrée jouer, Échap quitter"
+    "hint": "Haut/bas choisir, gauche/droite modifier, Shift x10, Entrée jouer, Échap quitter",
+    "result_time": "Temps", "bbbv": "3BV", "bbbv_speed": "3BV/s", "efficiency": "Efficacité", "record": "Record", "new_record": "Nouveau record !"
   },
   "de": {
     "title": "Einstellungen", "level": "Stufe", "beginner": "Anfänger", "intermediate": "Fortgeschritten",
     "expert": "Experte", "custom": "Benutzerdefiniert", "cell_size": "Feldgröße", "width": "Breite",
     "height": "Höhe", "mines": "Minen", "chord": "Akkord", "chord_left": "Linksklick",
     "chord_both": "Links + rechts", "language": "Sprache", "start": "Spiel starten",
-    "hint": "Hoch/Runter wählen, Links/Rechts ändern, Shift x10, Enter Start, Esc Ende"
+    "hint": "Hoch/Runter wählen, Links/Rechts ändern, Shift x10, Enter Start, Esc Ende",
+    "result_time": "Zeit", "bbbv": "3BV", "bbbv_speed": "3BV/s", "efficiency": "Effizienz", "record": "Rekord", "new_record": "Neuer Rekord!"
   },
   "es": {
     "title": "Ajustes", "level": "Nivel", "beginner": "Principiante", "intermediate": "Intermedio",
     "expert": "Experto", "custom": "Personalizado", "cell_size": "Tamaño de casilla", "width": "Ancho",
     "height": "Alto", "mines": "Minas", "chord": "Acorde", "chord_left": "Clic izquierdo",
     "chord_both": "Izquierdo + derecho", "language": "Idioma", "start": "Jugar",
-    "hint": "Arriba/abajo elegir, izq./der. cambiar, Shift x10, Intro jugar, Esc salir"
+    "hint": "Arriba/abajo elegir, izq./der. cambiar, Shift x10, Intro jugar, Esc salir",
+    "result_time": "Tiempo", "bbbv": "3BV", "bbbv_speed": "3BV/s", "efficiency": "Eficiencia", "record": "Récord", "new_record": "¡Nuevo récord!"
   },
   "it": {
     "title": "Impostazioni", "level": "Livello", "beginner": "Principiante", "intermediate": "Intermedio",
     "expert": "Esperto", "custom": "Personalizzato", "cell_size": "Dimensione cella", "width": "Larghezza",
     "height": "Altezza", "mines": "Mine", "chord": "Accordo", "chord_left": "Clic sinistro",
     "chord_both": "Sinistro + destro", "language": "Lingua", "start": "Inizia",
-    "hint": "Su/giù scegli, sinistra/destra cambia, Shift x10, Invio inizia, Esc esci"
+    "hint": "Su/giù scegli, sinistra/destra cambia, Shift x10, Invio inizia, Esc esci",
+    "result_time": "Tempo", "bbbv": "3BV", "bbbv_speed": "3BV/s", "efficiency": "Efficienza", "record": "Record", "new_record": "Nuovo record!"
   }
 }

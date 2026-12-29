@@ -13,6 +13,7 @@ class Board:
         self._opened = set()
         self._flagged = set()
         self._numbers = {}  # уже посчитанные числа клеток
+        self._bbbv = None
 
     @classmethod
     def from_mines(cls, width: int, height: int, mine_cells) -> "Board":
@@ -52,6 +53,32 @@ class Board:
             self._numbers[cell] = sum(
                 near in self.mine_cells for near in self.neighbours(cell))
         return self._numbers[cell]
+
+    @property
+    def bbbv(self) -> int:
+        """Минимум левых кликов без флажков: пустые области и отдельные числа."""
+        if self._bbbv is None:
+            self._bbbv = self._count_bbbv()
+        return self._bbbv
+
+    def _count_bbbv(self) -> int:
+        safe = [(column, row)
+                for row in range(self.height) for column in range(self.width)
+                if (column, row) not in self.mine_cells]
+        covered, clicks = set(), 0
+        for cell in safe:  # сначала пустые области вместе с краями
+            if cell in covered or self.number(cell):
+                continue
+            clicks += 1
+            covered.add(cell)
+            stack = [cell]
+            while stack:
+                for near in self.neighbours(stack.pop()):
+                    if near not in covered:
+                        covered.add(near)
+                        if not self.number(near):
+                            stack.append(near)
+        return clicks + sum(cell not in covered for cell in safe)
 
     def open(self, cell) -> None:
         """Открывает клетку; пустая область раскрывается без рекурсии."""
