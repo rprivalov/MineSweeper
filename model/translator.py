@@ -11,7 +11,10 @@ class Translator:
             data = json.loads(Path(path).read_text(encoding="utf-8"))
         except (OSError, ValueError):
             data = {}
-        self.texts = data if isinstance(data, dict) else {}
+        if not isinstance(data, dict):
+            data = {}
+        self.texts = {name: section for name, section in data.items()
+                      if isinstance(section, dict)}
         self.language = language
 
     def set_language(self, language: str) -> None:

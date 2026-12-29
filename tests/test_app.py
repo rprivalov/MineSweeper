@@ -34,3 +34,9 @@ def test_screens(app, tmp_path):
 def test_quit_from_game(app):
     app.dispatch(key(pygame.K_RETURN))
     assert app.dispatch(pygame.event.Event(pygame.QUIT)) is False
+
+
+def test_save_error_is_reported(app, tmp_path, capsys):
+    app.store.path = tmp_path / "missing" / "config.json"
+    assert app.dispatch(pygame.event.Event(pygame.QUIT)) is False
+    assert "Не удалось сохранить настройки" in capsys.readouterr().err

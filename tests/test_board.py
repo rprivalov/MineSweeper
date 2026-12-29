@@ -96,3 +96,10 @@ def test_chord_with_wrong_flag_explodes(board):
     board.toggle_flag((1, 0))
     board.chord((1, 1))
     assert board.exploded == (2, 0)
+
+
+def test_number_is_cached():
+    board = Board.from_mines(3, 3, [(0, 0)])
+    assert board.number((1, 1)) == 1
+    assert board.number((1, 1)) == 1
+    assert board._numbers == {(1, 1): 1}

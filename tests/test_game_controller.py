@@ -159,3 +159,11 @@ def test_both_buttons_on_closed_cell_do_not_open():
     up(controller, position, RIGHT)
     assert not controller.game.board.is_open((5, 5))
     assert not controller.game.board.is_flagged((5, 5))
+
+
+def test_drag_from_smiley_does_not_open():
+    controller = build()
+    x, y, width, height = controller.layout.smiley_rect
+    down(controller, (x + width // 2, y + height // 2), LEFT)
+    up(controller, centre(controller, (4, 4)), LEFT)
+    assert not controller.game.board.is_open((4, 4))

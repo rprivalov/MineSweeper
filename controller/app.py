@@ -1,6 +1,7 @@
 """Приложение: запуск pygame и переключение экранов."""
 import os
 import random
+import sys
 import time
 from pathlib import Path
 
@@ -61,7 +62,7 @@ class App:
             return True
         action = self.controller.handle_event(event)
         if action == Action.QUIT:
-            self.store.save(self.settings)
+            self._save()
             return False
         if action == Action.START:
             self._open_game()
@@ -106,7 +107,7 @@ class App:
         self.screen = self._open_window(self.settings_view.SIZE)
 
     def _open_game(self) -> None:
-        self.store.save(self.settings)
+        self._save()
         settings = self.settings
         layout = BoardLayout(settings.width, settings.height,
                              self.scale.cell_size(settings),
@@ -115,6 +116,11 @@ class App:
         self.controller = GameController(game, layout, settings.chord)
         self._keys = set()
         self.screen = self._open_window(layout.window_size)
+
+    def _save(self) -> None:
+        if not self.store.save(self.settings):
+            print(f"Не удалось сохранить настройки: {self.store.path}",
+                  file=sys.stderr)
 
     def _open_window(self, size: tuple):
         """Создаёт окно заново, чтобы оно открывалось по центру экрана."""
