@@ -91,8 +91,8 @@ class GameController:
             self._left_click(position, cell)
 
     def _left_click(self, position, cell) -> None:
-        if self._smiley_pressed and self._on_smiley(position):
-            if self.game.over:
+        if self._smiley_pressed:
+            if self._on_smiley(position) and self.game.over:
                 self.game.new_game()
         elif cell is not None:
             if not self.game.board.is_open(cell):

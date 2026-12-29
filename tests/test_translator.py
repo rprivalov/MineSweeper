@@ -34,3 +34,9 @@ def test_change_language(tmp_path):
 
 def test_missing_file(tmp_path):
     assert Translator(tmp_path / "none.json").tr("start") == "start"
+
+
+def test_wrong_section_type(tmp_path):
+    path = tmp_path / "i18n.json"
+    path.write_text('{"en": []}', encoding="utf-8")
+    assert Translator(path).tr("title") == "title"

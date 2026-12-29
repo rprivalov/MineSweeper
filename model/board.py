@@ -12,6 +12,7 @@ class Board:
         self.exploded = None
         self._opened = set()
         self._flagged = set()
+        self._numbers = {}  # уже посчитанные числа клеток
 
     @classmethod
     def from_mines(cls, width: int, height: int, mine_cells) -> "Board":
@@ -47,7 +48,10 @@ class Board:
                 if (c, r) != cell]
 
     def number(self, cell) -> int:
-        return sum(near in self.mine_cells for near in self.neighbours(cell))
+        if cell not in self._numbers:
+            self._numbers[cell] = sum(
+                near in self.mine_cells for near in self.neighbours(cell))
+        return self._numbers[cell]
 
     def open(self, cell) -> None:
         """Открывает клетку; пустая область раскрывается без рекурсии."""
