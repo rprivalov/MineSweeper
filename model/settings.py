@@ -5,17 +5,19 @@ from model.screen_limits import ScreenLimits
 
 class Settings:
     CHORDS = ("left", "both")
+    THEMES = ("classic", "dark", "map")
     LANGUAGES = ("en", "ru", "fr", "de", "es", "it")
     CELL_STEP = 5
     FAST_FACTOR = 10
 
     def __init__(self, level=Level.BEGINNER, cell_size=30, width=9, height=9,
-                 mines=10, chord="left", language="en"):
+                 mines=10, chord="left", language="en", theme="classic"):
         self.level = level
         self.cell_size = cell_size
         self.width, self.height, self.mines = width, height, mines
         self.chord = chord
         self.language = language
+        self.theme = theme
         if self.locked:
             self.set_level(level)
 
@@ -37,6 +39,8 @@ class Settings:
             self.fit_to(limits)
         elif name == "chord":
             self.chord = self._cycle(self.CHORDS, self.chord, direction)
+        elif name == "theme":
+            self.theme = self._cycle(self.THEMES, self.theme, direction)
         elif name == "language":
             self.language = self._cycle(self.LANGUAGES, self.language, direction)
         elif name == "cell_size":
@@ -57,7 +61,7 @@ class Settings:
         return {
             "level": self.level.value, "cell_size": self.cell_size,
             "width": self.width, "height": self.height, "mines": self.mines,
-            "chord": self.chord, "language": self.language,
+            "chord": self.chord, "language": self.language, "theme": self.theme,
         }
 
     @classmethod
@@ -81,7 +85,8 @@ class Settings:
         if settings.width * settings.height < 2:
             settings.width, settings.height = Level.CUSTOM.preset[:2]
         settings._fit_mines()
-        for name, allowed in (("chord", cls.CHORDS), ("language", cls.LANGUAGES)):
+        for name, allowed in (("chord", cls.CHORDS), ("language", cls.LANGUAGES),
+                              ("theme", cls.THEMES)):
             if data.get(name) in allowed:
                 setattr(settings, name, data[name])
         return settings

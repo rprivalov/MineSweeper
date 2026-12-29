@@ -1,14 +1,11 @@
 """Экран настроек."""
 import pygame
 
+from view.theme import Theme
+
 
 class SettingsView:
-    SIZE = (640, 520)
-    BACKGROUND = (0, 0, 0)
-    TEXT = (220, 220, 220)
-    VALUE = (255, 255, 0)
-    LOCKED = (110, 110, 110)
-    SELECTED = (100, 255, 100)
+    SIZE = (640, 564)
     ROW_TOP, ROW_STEP = 90, 44
     NAME_X, LEFT_X, VALUE_X, RIGHT_X = 50, 340, 450, 560
     LANGUAGE_NAMES = {
@@ -25,23 +22,24 @@ class SettingsView:
 
     def draw(self, surface, settings, rows: tuple, selected: int) -> None:
         tr = self.translator.tr
-        surface.fill(self.BACKGROUND)
+        self.colors = Theme.MENU[settings.theme]
+        surface.fill(self.colors.background)
         self.hitboxes = []
-        self._text(surface, tr("title"), self.title_font, self.TEXT,
+        self._text(surface, tr("title"), self.title_font, self.colors.text,
                    (self.SIZE[0] // 2, 45), 600)
         for index, row in enumerate(rows):
             y = self.ROW_TOP + index * self.ROW_STEP + 20
             if row == "start":
                 area = pygame.Rect(170, y - 4, 300, 56)
-                self._text(surface, tr("start"), self.title_font, self.TEXT,
+                self._text(surface, tr("start"), self.title_font, self.colors.text,
                            area.center, 280)
                 self.hitboxes.append((area, index, 0))
             else:
                 area = pygame.Rect(30, y - 19, 580, 38)
                 self._draw_row(surface, settings, row, index, y)
             if index == selected:
-                pygame.draw.rect(surface, self.SELECTED, area, 2)
-        self._text(surface, tr("hint"), self.hint_font, self.LOCKED,
+                pygame.draw.rect(surface, self.colors.selected, area, 2)
+        self._text(surface, tr("hint"), self.hint_font, self.colors.hint,
                    (self.SIZE[0] // 2, self.SIZE[1] - 18), 620)
 
     def hit(self, position):
@@ -53,9 +51,9 @@ class SettingsView:
 
     def _draw_row(self, surface, settings, row: str, index: int, y: int) -> None:
         locked = settings.locked and row in ("width", "height", "mines")
-        color = self.LOCKED if locked else self.VALUE
+        color = self.colors.locked if locked else self.colors.value
         name = self.translator.tr(row)
-        image = self._fit(self.font.render(name, True, self.TEXT), 250)
+        image = self._fit(self.font.render(name, True, self.colors.text), 250)
         surface.blit(image, image.get_rect(midleft=(self.NAME_X, y)))
         self._text(surface, self._value(settings, row), self.font, color,
                    (self.VALUE_X, y), 180)
@@ -69,6 +67,8 @@ class SettingsView:
             return self.translator.tr(settings.level.value)
         if row == "chord":
             return self.translator.tr(f"chord_{settings.chord}")
+        if row == "theme":
+            return self.translator.tr(f"theme_{settings.theme}")
         if row == "language":
             return self.LANGUAGE_NAMES[settings.language]
         return str(getattr(settings, row))
