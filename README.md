@@ -4,7 +4,7 @@ Minesweeper in Python and pygame.
 
 [Русская версия](README.ru.md)
 
-Version: 0.1
+Version: 0.2
 
 ## Features
 
